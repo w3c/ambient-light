@@ -168,7 +168,12 @@ Examples {#examples}
         als.addEventListener('activate', () => console.log('Ready to measure EV.'));
         als.addEventListener('error', event => console.log(\`Error: ${event.error.name}\`));
         als.addEventListener('reading', () => {
-            // Defaut ISO value.
+            // Quantization can produce a reading of zero lux.
+            if (als.illuminance === 0) {
+                console.log('Cannot calculate a finite EV from a zero lux reading.');
+                return;
+            }
+            // Default ISO value.
             const ISO = 100;
             // Incident-light calibration constant.
             const C = 250;
@@ -319,8 +324,8 @@ different devices in the same light can be different,
 due to differences in detection method, sensor construction, etc.
 
 The <a>Ambient Light Sensor</a> has an <dfn>illuminance rounding
-multiple</dfn>, measured in lux, which represents a number whose multiples the
-illuminance readings will be rounded up to.
+multiple</dfn>, measured in lux. Illuminance readings are rounded to the
+nearest multiple of this value.
 
 The <a>Ambient Light Sensor</a> has an <dfn>illuminance threshold value</dfn>,
 measured in lux, which is used in the [=ambient light threshold check
@@ -404,11 +409,11 @@ check algorithm=]:
 </div>
 
 Note: This algorithm invokes the [=ambient light reading quantization
-algorithm=] to ensure that readings that round up to the same value do not
+algorithm=] to ensure that readings that round to the same value do not
 trigger an update in the main [=update latest reading=] algorithm. Not doing so
 would indicate to users that the raw illuminance readings are within a range
 where they differ by at least the [=illuminance threshold value=] but do not
-round up to different [=illuminance rounding multiple=].
+round to different multiples of the [=illuminance rounding multiple=].
 
 <h3 dfn>Ambient light reading quantization algorithm</h3>
 
